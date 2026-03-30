@@ -1,0 +1,178 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Technician Dashboard – ICIPRS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+  <div class="bg-canvas">
+    <div class="bg-orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-icon" style="width:30px;height:30px;">
+          <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="url(#tg)" stroke-width="2"/><path d="M12 20h4l3-8 4 16 3-8h4" stroke="url(#tg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="tg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#10b981"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs></svg>
+        </div>
+        <span class="logo-text" style="font-size:1.1rem;background:linear-gradient(135deg,#10b981,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Tech Portal</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-section-label">My Work</div>
+          <a href="#" class="sidebar-link active" data-page="dashboard" onclick="showPage('dashboard',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            My Tasks
+          </a>
+          <a href="#" class="sidebar-link" data-page="closed" onclick="showPage('closed',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Completed
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info-mini">
+          <div class="avatar" id="sidebarAvatar" style="background:linear-gradient(135deg,#10b981,#3b82f6);">RT</div>
+          <div>
+            <div class="user-name" id="sidebarName">Technician</div>
+            <div class="user-role">IT & Network</div>
+          </div>
+        </div>
+        <button class="sidebar-link" onclick="AuthService.logout()" style="margin-top:0.5rem;color:var(--clr-danger);width:100%;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-area">
+      <!-- Topbar -->
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" onclick="toggleSidebar()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <span class="topbar-title" id="pageTitle">My Tasks</span>
+        </div>
+      </div>
+
+      <div class="content-area">
+        <!-- MY TASKS PAGE -->
+        <div id="page-dashboard" class="page-section">
+          <div class="page-header">
+            <h1 class="page-title">Assigned Tickets</h1>
+            <p class="page-subtitle">Issues assigned to you that need immediate attention.</p>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-widget primary">
+              <div class="stat-widget-label">Active Tasks</div>
+              <div class="stat-widget-value" id="statActive">0</div>
+              <div class="stat-widget-trend">In Queue</div>
+              <div class="stat-widget-icon">ðŸ“</div>
+            </div>
+            <div class="stat-widget danger">
+              <div class="stat-widget-label">SLA At Risk</div>
+              <div class="stat-widget-value" id="statRisk">0</div>
+              <div class="stat-widget-trend" style="color:var(--clr-danger);">Critical</div>
+              <div class="stat-widget-icon">â±</div>
+            </div>
+            <div class="stat-widget success">
+              <div class="stat-widget-label">Completed Today</div>
+              <div class="stat-widget-value" id="statToday">0</div>
+              <div class="stat-widget-trend">Great job!</div>
+              <div class="stat-widget-icon">✅</div>
+            </div>
+          </div>
+
+          <div id="taskList"></div>
+        </div>
+
+        <!-- COMPLETED PAGE -->
+        <div id="page-closed" class="page-section hidden">
+          <div class="page-header">
+            <h1 class="page-title">Completed Tasks</h1>
+            <p class="page-subtitle">History of issues you have successfully resolved.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Title & Date</th>
+                  <th>Category</th>
+                  <th>Resolution Time</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="closedTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Update Status Modal -->
+  <div class="modal-overlay hidden" id="updateModal" onclick="closeModal(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Update Issue Status</span>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:1.1rem;margin-bottom:0.5rem;" id="updateTitle"></div>
+        <div style="font-size:0.85rem;color:var(--clr-text-muted);margin-bottom:1.5rem;" id="updateMeta"></div>
+        
+        <div class="form-group">
+          <label class="form-label">New Status</label>
+          <select class="form-select" id="updateStatusSelect">
+            <option value="assigned">Assigned (Not Started)</option>
+            <option value="in-progress">In Progress</option>
+            <option value="resolved">Resolved (Needs Verification)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Add Comment / Work Note</label>
+          <textarea class="form-textarea" id="updateComment" placeholder="Describe the work done or parts replaced..."></textarea>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:1rem;margin-top:2rem;">
+          <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="submitUpdate()" id="updateSubmitBtn">Save Update</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Evidences Modal -->
+  <div class="modal-overlay hidden" id="evidenceModal" onclick="closeEvidenceModal(event)">
+    <div class="modal" style="max-width:800px;">
+      <div class="modal-header">
+        <span class="modal-title">User Evidence</span>
+        <button class="modal-close" onclick="closeEvidenceModal()">×</button>
+      </div>
+      <div id="evidenceBody" style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/technician.js"></script>
+</body>
+</html>
+

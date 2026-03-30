@@ -1,0 +1,405 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Dashboard – ICIPRS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="bg-canvas">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-icon" style="width:30px;height:30px;">
+          <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="url(#sg)" stroke-width="2"/><path d="M12 20h4l3-8 4 16 3-8h4" stroke="url(#sg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="sg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#2563eb"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs></svg>
+        </div>
+        <span class="logo-text" style="font-size:1.1rem;">ICIPRS</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-section-label">Main Menu</div>
+          <a href="#" class="sidebar-link active" data-page="dashboard" onclick="showPage('dashboard',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Dashboard
+          </a>
+          <a href="#" class="sidebar-link" data-page="my-issues" onclick="showPage('my-issues',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            My Issues
+            <span class="link-badge" id="issueCountBadge">0</span>
+          </a>
+          <a href="#" class="sidebar-link" data-page="raise-issue" onclick="showPage('raise-issue',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            Report Issue
+          </a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-label">Account</div>
+          <a href="#" class="sidebar-link" data-page="notifications" onclick="showPage('notifications',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            Notifications
+            <span class="link-badge" id="notifCountBadge" style="background:var(--clr-danger);">0</span>
+          </a>
+          <a href="#" class="sidebar-link" data-page="profile" onclick="showPage('profile',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            My Profile
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info-mini" id="userInfoMini">
+          <div class="avatar" id="sidebarAvatar">AB</div>
+          <div>
+            <div class="user-name" id="sidebarName">Loading...</div>
+            <div class="user-role">Student</div>
+          </div>
+        </div>
+        <button class="sidebar-link" onclick="AuthService.logout()" style="margin-top:0.5rem;color:var(--clr-danger);width:100%;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main-area">
+      <!-- Topbar -->
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" onclick="toggleSidebar()" id="sidebarToggle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <span class="topbar-title" id="pageTitle">Dashboard</span>
+        </div>
+        <div class="topbar-right">
+          <button class="icon-btn" onclick="showPage('raise-issue')" title="Report new issue" style="background:var(--grad-primary);border:none;color:#fff;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <div class="icon-btn" style="position:relative;" onclick="showPage('notifications',document.querySelector('[data-page=notifications]'))">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="notif-dot" id="topbarNotifDot"></span>
+          </div>
+          <div class="avatar" id="topbarAvatar">AB</div>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content-area">
+
+        <!-- === DASHBOARD PAGE === -->
+        <div id="page-dashboard" class="page-section">
+          <div class="page-header">
+            <h1 class="page-title">Welcome back, <span id="welcomeName" class="gradient-text">Student</span> 👋</h1>
+            <p class="page-subtitle">Here's a snapshot of your campus issue activity.</p>
+          </div>
+
+          <div class="stats-row" id="userStatsRow">
+            <div class="stat-widget primary">
+              <div class="stat-widget-label">Total Reported</div>
+              <div class="stat-widget-value" id="statTotal">0</div>
+              <div class="stat-widget-trend">All time</div>
+              <div class="stat-widget-icon">📋</div>
+            </div>
+            <div class="stat-widget warning">
+              <div class="stat-widget-label">Pending</div>
+              <div class="stat-widget-value" id="statPending">0</div>
+              <div class="stat-widget-trend">Awaiting action</div>
+              <div class="stat-widget-icon">â³</div>
+            </div>
+            <div class="stat-widget secondary">
+              <div class="stat-widget-label">In Progress</div>
+              <div class="stat-widget-value" id="statProgress">0</div>
+              <div class="stat-widget-trend">Being resolved</div>
+              <div class="stat-widget-icon">âš™ï¸</div>
+            </div>
+            <div class="stat-widget success">
+              <div class="stat-widget-label">Resolved</div>
+              <div class="stat-widget-value" id="statResolved">0</div>
+              <div class="stat-widget-trend">Completed</div>
+              <div class="stat-widget-icon">✅</div>
+            </div>
+          </div>
+
+          <div class="charts-grid" style="margin-bottom:1.25rem;">
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <span class="chart-card-title">📊 Issue Status Overview</span>
+                <span class="text-muted text-sm">Current</span>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="statusChart"></canvas>
+              </div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <span class="chart-card-title">📈 Issues This Month</span>
+                <span class="text-muted text-sm">Last 7 days</span>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="trendChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:1.25rem;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+              <h2 class="font-bold" style="font-family:var(--font-display);">Recent Issues</h2>
+              <button class="btn btn-ghost btn-sm" onclick="showPage('my-issues',document.querySelector('[data-page=my-issues]'))">View All →</button>
+            </div>
+            <div id="recentIssuesGrid" class="issues-grid"></div>
+          </div>
+        </div>
+
+        <!-- === MY ISSUES PAGE === -->
+        <div id="page-my-issues" class="page-section hidden">
+          <div class="page-header">
+            <h1 class="page-title">My Issues</h1>
+            <p class="page-subtitle">All issues you've reported are tracked here.</p>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" placeholder="Search issues..." id="issueSearchInput" oninput="filterIssues()"/>
+            </div>
+            <div class="filter-divider"></div>
+            <div class="filter-chips">
+              <button class="filter-chip active" data-filter="all" onclick="setFilter(this,'all')">All</button>
+              <button class="filter-chip" data-filter="pending" onclick="setFilter(this,'pending')">Pending</button>
+              <button class="filter-chip" data-filter="assigned" onclick="setFilter(this,'assigned')">Assigned</button>
+              <button class="filter-chip" data-filter="in-progress" onclick="setFilter(this,'in-progress')">In Progress</button>
+              <button class="filter-chip" data-filter="resolved" onclick="setFilter(this,'resolved')">Resolved</button>
+            </div>
+          </div>
+          <div id="myIssuesGrid" class="issues-grid"></div>
+        </div>
+
+        <!-- === RAISE ISSUE PAGE === -->
+        <div id="page-raise-issue" class="page-section hidden">
+          <div class="page-header">
+            <h1 class="page-title">Report a Campus Issue</h1>
+            <p class="page-subtitle">Fill in the details below to raise a new issue ticket.</p>
+          </div>
+          <div class="raise-issue-page">
+            <div class="progress-steps" id="progressSteps">
+              <div class="progress-step active" data-step="1">
+                <div class="progress-step-circle">1</div>
+                <div class="progress-step-label">Details</div>
+              </div>
+              <div class="progress-connector" id="conn1"></div>
+              <div class="progress-step" data-step="2">
+                <div class="progress-step-circle">2</div>
+                <div class="progress-step-label">Category</div>
+              </div>
+              <div class="progress-connector" id="conn2"></div>
+              <div class="progress-step" data-step="3">
+                <div class="progress-step-circle">3</div>
+                <div class="progress-step-label">Evidence</div>
+              </div>
+              <div class="progress-connector" id="conn3"></div>
+              <div class="progress-step" data-step="4">
+                <div class="progress-step-circle">4</div>
+                <div class="progress-step-label">Review</div>
+              </div>
+            </div>
+
+            <div class="card card-glass">
+              <!-- Step 1: Basic Details -->
+              <div class="form-step active" id="step1">
+                <h3 class="font-bold" style="font-family:var(--font-display);margin-bottom:1.5rem;">Issue Details</h3>
+                <div class="form-group">
+                  <label class="form-label">Issue Title *</label>
+                  <input type="text" class="form-input" id="issueTitle" placeholder="e.g., WiFi not working in Block A Room 204" maxlength="120"/>
+                  <span class="form-error hidden" id="titleErr">Title is required (min 10 chars)</span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Description *</label>
+                  <textarea class="form-textarea" id="issueDesc" placeholder="Provide detailed description of the issue. Include when it started, how it affects you, and any steps already taken..." style="min-height:140px;"></textarea>
+                  <span class="form-error hidden" id="descErr">Description required (min 20 chars)</span>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Location / Building</label>
+                    <input type="text" class="form-input" id="issueLocation" placeholder="e.g., CSE Block, Lab 3"/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Room / Floor</label>
+                    <input type="text" class="form-input" id="issueRoom" placeholder="e.g., 2nd Floor, Room 204"/>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">ðŸŒ Auto-detected Location</label>
+                  <div class="location-display">
+                    <span class="location-icon">ðŸ“</span>
+                    <span class="location-text location-loading" id="geoText">Detecting your location...</span>
+                    <button type="button" class="btn btn-sm btn-ghost" onclick="detectLocation()">Refresh</button>
+                  </div>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:1rem;">
+                  <button class="btn btn-primary" onclick="nextStep(1)">Continue →</button>
+                </div>
+              </div>
+
+              <!-- Step 2: Category & Priority -->
+              <div class="form-step" id="step2">
+                <h3 class="font-bold" style="font-family:var(--font-display);margin-bottom:1.25rem;">Category & Priority</h3>
+                <label class="form-label" style="margin-bottom:0.75rem;">Select Issue Category *</label>
+                <div class="category-grid" id="categoryGrid">
+                  <div class="category-option" data-cat="network" onclick="selectCategory(this)">
+                    <div class="category-option-icon">📡</div>
+                    <div class="category-option-label">Network/WiFi</div>
+                  </div>
+                  <div class="category-option" data-cat="electricity" onclick="selectCategory(this)">
+                    <div class="category-option-icon">⚡</div>
+                    <div class="category-option-label">Electricity</div>
+                  </div>
+                  <div class="category-option" data-cat="water" onclick="selectCategory(this)">
+                    <div class="category-option-icon">💧</div>
+                    <div class="category-option-label">Water/Plumbing</div>
+                  </div>
+                  <div class="category-option" data-cat="maintenance" onclick="selectCategory(this)">
+                    <div class="category-option-icon">🔧</div>
+                    <div class="category-option-label">Maintenance</div>
+                  </div>
+                  <div class="category-option" data-cat="security" onclick="selectCategory(this)">
+                    <div class="category-option-icon">🔒</div>
+                    <div class="category-option-label">Security</div>
+                  </div>
+                  <div class="category-option" data-cat="cleanliness" onclick="selectCategory(this)">
+                    <div class="category-option-icon">🧹</div>
+                    <div class="category-option-label">Cleanliness</div>
+                  </div>
+                </div>
+                <span class="form-error hidden" id="catErr">Please select a category</span>
+
+                <label class="form-label" style="margin:1.25rem 0 0.75rem;">Priority Level *</label>
+                <div class="priority-grid">
+                  <div class="priority-option low" data-pri="low" onclick="selectPriority(this)">
+                    <span>🟢</span><span>Low</span>
+                  </div>
+                  <div class="priority-option medium" data-pri="medium" onclick="selectPriority(this)">
+                    <span>🟡</span><span>Medium</span>
+                  </div>
+                  <div class="priority-option high" data-pri="high" onclick="selectPriority(this)">
+                    <span>🔴</span><span>High</span>
+                  </div>
+                  <div class="priority-option critical" data-pri="critical" onclick="selectPriority(this)">
+                    <span>🚨</span><span>Critical</span>
+                  </div>
+                </div>
+                <span class="form-error hidden" id="priErr">Please select a priority</span>
+
+                <div style="display:flex;justify-content:space-between;gap:0.75rem;margin-top:1.5rem;">
+                  <button class="btn btn-ghost" onclick="prevStep(2)">â† Back</button>
+                  <button class="btn btn-primary" onclick="nextStep(2)">Continue →</button>
+                </div>
+              </div>
+
+              <!-- Step 3: Evidence & Images -->
+              <div class="form-step" id="step3">
+                <h3 class="font-bold" style="font-family:var(--font-display);margin-bottom:1.25rem;">Upload Evidence</h3>
+                <div class="image-upload-area" id="uploadArea">
+                  <input type="file" id="imageInput" accept="image/*" multiple onchange="handleFiles(this)"/>
+                  <span class="upload-icon">📸</span>
+                  <div class="upload-text">Drag & drop images or <strong style="color:var(--clr-primary-light)">browse</strong></div>
+                  <div class="upload-hint">PNG, JPG, GIF up to 5MB each â€¢ Max 3 images</div>
+                </div>
+                <div class="image-preview-grid" id="previewGrid"></div>
+
+                <div style="display:flex;justify-content:space-between;gap:0.75rem;margin-top:1.5rem;">
+                  <button class="btn btn-ghost" onclick="prevStep(3)">â† Back</button>
+                  <button class="btn btn-primary" onclick="nextStep(3)">Preview Issue →</button>
+                </div>
+              </div>
+
+              <!-- Step 4: Review & Submit -->
+              <div class="form-step" id="step4">
+                <h3 class="font-bold" style="font-family:var(--font-display);margin-bottom:1.25rem;">Review & Submit</h3>
+                <div id="issuePreview" class="card" style="background:rgba(255,255,255,0.03);margin-bottom:1.5rem;"></div>
+                <div style="display:flex;justify-content:space-between;gap:0.75rem;">
+                  <button class="btn btn-ghost" onclick="prevStep(4)">â† Edit</button>
+                  <button class="btn btn-primary btn-lg" id="submitIssueBtn" onclick="submitIssue()">
+                    🚀 Submit Issue Report
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- === NOTIFICATIONS PAGE === -->
+        <div id="page-notifications" class="page-section hidden">
+          <div class="page-header">
+            <h1 class="page-title">Notifications</h1>
+            <p class="page-subtitle">Stay updated on your issue activity.</p>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-bottom:1rem;">
+            <button class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark all as read</button>
+          </div>
+          <div id="notifList"></div>
+        </div>
+
+        <!-- === PROFILE PAGE === -->
+        <div id="page-profile" class="page-section hidden">
+          <div class="page-header">
+            <h1 class="page-title">My Profile</h1>
+          </div>
+          <div style="max-width:520px;">
+            <div class="card card-glass" style="margin-bottom:1.25rem;">
+              <div style="display:flex;align-items:center;gap:1.25rem;margin-bottom:2rem;">
+                <div class="avatar" id="profileAvatar" style="width:72px;height:72px;font-size:1.75rem;">AB</div>
+                <div>
+                  <div class="page-title" id="profileName" style="font-size:1.4rem;margin:0 0 0.25rem;">Loading...</div>
+                  <div class="text-muted">Student – Computer Science</div>
+                  <span class="badge badge-assigned" style="margin-top:0.3rem;">verified student</span>
+                </div>
+              </div>
+              <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="profileNameInput" type="text"/></div>
+              <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="profileEmail" type="email" disabled/></div>
+              <div class="form-group"><label class="form-label">Department</label>
+                <select class="form-select" id="profileDept">
+                  <option>Computer Science & Engineering</option>
+                  <option>Electronics & Communication</option>
+                  <option>Mechanical Engineering</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /content-area -->
+    </main>
+  </div>
+
+  <!-- Issue Detail Modal -->
+  <div class="modal-overlay hidden" id="issueModal" onclick="closeIssueModal(event)">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-header">
+        <span class="modal-title" id="modalTitle">Issue Details</span>
+        <button class="modal-close" onclick="closeIssueModal()">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast-->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/dashboard.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,297 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard – ICIPRS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="bg-canvas">
+    <div class="bg-orb orb-2"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-icon" style="width:30px;height:30px;">
+          <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="url(#ag)" stroke-width="2"/><path d="M12 20h4l3-8 4 16 3-8h4" stroke="url(#ag)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="ag" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#ef4444"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs></svg>
+        </div>
+        <span class="logo-text" style="font-size:1.1rem;background:linear-gradient(135deg,#ef4444,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">ICIPRS Admin</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-section-label">Management</div>
+          <a href="#" class="sidebar-link active" data-page="dashboard" onclick="showPage('dashboard',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Overview
+          </a>
+          <a href="#" class="sidebar-link" data-page="all-issues" onclick="showPage('all-issues',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            All Issues
+            <span class="link-badge" id="pendingBadge" style="background:var(--clr-warning);">0</span>
+          </a>
+          <a href="#" class="sidebar-link" data-page="kanban" onclick="showPage('kanban',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+            Kanban Board
+          </a>
+          <a href="#" class="sidebar-link" data-page="technicians" onclick="showPage('technicians',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Technicians
+          </a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-label">Intelligence</div>
+          <a href="#" class="sidebar-link" data-page="analytics" onclick="showPage('analytics',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            Analytics
+          </a>
+          <a href="#" class="sidebar-link" data-page="predictions" onclick="showPage('predictions',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            AI Predictions
+            <span class="link-badge" style="background:var(--clr-accent);">New</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info-mini">
+          <div class="avatar" id="sidebarAvatar" style="background:linear-gradient(135deg,#ef4444,#f59e0b);">AD</div>
+          <div>
+            <div class="user-name" id="sidebarName">Admin</div>
+            <div class="user-role">System Administrator</div>
+          </div>
+        </div>
+        <button class="sidebar-link" onclick="AuthService.logout()" style="margin-top:0.5rem;color:var(--clr-danger);width:100%;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main-area">
+      <!-- Topbar -->
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" onclick="toggleSidebar()" id="sidebarToggle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <span class="topbar-title" id="pageTitle">Overview</span>
+        </div>
+        <div class="topbar-right">
+          <div class="avatar" id="topbarAvatar" style="background:linear-gradient(135deg,#ef4444,#f59e0b);">AD</div>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content-area">
+
+        <!-- === DASHBOARD PAGE === -->
+        <div id="page-dashboard" class="page-section">
+          <div class="page-header">
+            <h1 class="page-title">Admin Command Center</h1>
+            <p class="page-subtitle">Monitor campus issues, SLA compliance, and technician workload.</p>
+          </div>
+
+          <div class="stats-row" id="adminStatsRow">
+            <div class="stat-widget primary">
+              <div class="stat-widget-label">Total Issues</div>
+              <div class="stat-widget-value" id="statTotal">0</div>
+              <div class="stat-widget-trend">+12 this week</div>
+              <div class="stat-widget-icon">📊</div>
+            </div>
+            <div class="stat-widget warning">
+              <div class="stat-widget-label">Needs Assignment</div>
+              <div class="stat-widget-value" id="statPending">0</div>
+              <div class="stat-widget-trend" style="color:var(--clr-warning);">Action required</div>
+              <div class="stat-widget-icon">âš ï¸</div>
+            </div>
+            <div class="stat-widget danger">
+              <div class="stat-widget-label">SLA Breached</div>
+              <div class="stat-widget-value" id="statOverdue">0</div>
+              <div class="stat-widget-trend" style="color:var(--clr-danger);">Urgent attention</div>
+              <div class="stat-widget-icon">â±</div>
+            </div>
+            <div class="stat-widget success">
+              <div class="stat-widget-label">Resolution Rate</div>
+              <div class="stat-widget-value" id="statRate">0%</div>
+              <div class="stat-widget-trend">+2% vs last month</div>
+              <div class="stat-widget-icon">📈</div>
+            </div>
+          </div>
+
+          <!-- AI Prediction Highlight -->
+          <div class="prediction-panel">
+            <div class="prediction-header">
+              <div class="prediction-icon" style="background:linear-gradient(135deg,#0f766e,#14b8a6);">✨</div>
+              <div>
+                <div class="prediction-title">AI Proactive Alert</div>
+                <div class="prediction-subtitle">Predicted based on 3-month historical pattern matching</div>
+              </div>
+              <button class="btn btn-sm btn-outline" style="margin-left:auto;border-color:#14b8a6;color:#fdba74;" onclick="showPage('predictions',document.querySelector('[data-page=predictions]'))">View Full Analysis</button>
+            </div>
+            <div class="prediction-list">
+              <div class="prediction-item">
+                <div class="prediction-prob prob-high">87%</div>
+                <div class="prediction-info">
+                  <div class="prediction-issue-title">Network Drop expected in Library (Next 48h)</div>
+                  <div class="prediction-issue-detail">Recurring pattern detected every end-of-month due to high student influx and router capacity limits.</div>
+                </div>
+                <div><button class="btn btn-sm btn-ghost" onclick="showToast('Preventative maintenance ticket triggered.','success')">+ Create Pre-emptive Ticket</button></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;margin-top:2rem;">
+            <h2 class="font-bold" style="font-family:var(--font-display);">Critical & SLA Breached Issues</h2>
+          </div>
+          <div id="criticalIssuesGrid" class="issues-grid"></div>
+        </div>
+
+        <!-- === ALL ISSUES PAGE === -->
+        <div id="page-all-issues" class="page-section hidden">
+          <div class="page-header">
+            <h1 class="page-title">All Campus Issues</h1>
+            <p class="page-subtitle">Manage, assign, and track every report across the campus.</p>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" placeholder="Search ID, title, location, reporter..." id="adminSearchInput" oninput="filterAdminIssues()"/>
+            </div>
+            <div class="filter-divider"></div>
+            <div class="filter-chips">
+              <button class="filter-chip active" data-filter="all" onclick="setAdminFilter(this,'all')">All</button>
+              <button class="filter-chip" data-filter="pending" onclick="setAdminFilter(this,'pending')" style="color:var(--clr-warning);border-color:var(--clr-warning);">Unassigned</button>
+              <button class="filter-chip" data-filter="assigned" onclick="setAdminFilter(this,'assigned')">Assigned</button>
+              <button class="filter-chip" data-filter="critical" onclick="setAdminFilter(this,'critical')" style="color:var(--clr-danger);border-color:var(--clr-danger);">Critical Priority</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Issue Title & Location</th>
+                  <th>Category</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Technician</th>
+                  <th>SLA</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="issuesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- === KANBAN BOARD === -->
+        <div id="page-kanban" class="page-section hidden">
+          <div class="page-header">
+            <h1 class="page-title">Kanban Board</h1>
+            <p class="page-subtitle">Visual workflow for all active issues.</p>
+          </div>
+          <div class="kanban-board" id="kanbanBoard">
+            <!-- Columns generated in JS -->
+          </div>
+        </div>
+
+        <!-- === ANALYTICS PREDICITONS === -->
+        <div id="page-analytics" class="page-section hidden">
+          <div class="page-header">
+            <h1 class="page-title">Advanced Analytics</h1>
+            <p class="page-subtitle">Deep dive into campus operations data.</p>
+          </div>
+          <div class="charts-grid" style="margin-bottom:1.5rem;">
+            <div class="chart-card">
+              <div class="chart-card-header"><span class="chart-card-title">Issues by Category</span></div>
+              <div class="chart-canvas-wrap"><canvas id="catChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-card-header"><span class="chart-card-title">Resolution Time Trend</span></div>
+              <div class="chart-canvas-wrap"><canvas id="timeChart"></canvas></div>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header"><span class="chart-card-title">Technician Performance (Tasks Closed)</span></div>
+            <div class="chart-canvas-wrap" style="height:300px;"><canvas id="techChart"></canvas></div>
+          </div>
+        </div>
+
+        <div id="page-predictions" class="page-section hidden">
+          <div class="page-header">
+            <h1 class="page-title">AI Issue Predictions</h1>
+            <p class="page-subtitle">Frequency analysis and pattern matching to proactively manage the campus.</p>
+          </div>
+
+          <div class="prediction-panel">
+            <div class="prediction-header" style="margin-bottom:2rem;">
+              <div class="prediction-icon" style="background:var(--grad-primary);">🤖</div>
+              <div>
+                <div class="prediction-title">Prediction Engine Active</div>
+                <div class="prediction-subtitle">Analyzing 500+ historical data points across 8 categories</div>
+              </div>
+            </div>
+            
+            <h4 style="margin-bottom:1rem;color:var(--clr-text-muted);">High Probability Events (Next 7 Days)</h4>
+            <div class="prediction-list" id="predictionListHigh">
+              <!-- Rendered in JS -->
+            </div>
+
+            <h4 style="margin:2rem 0 1rem;color:var(--clr-text-muted);">Medium Probability Events (Next 30 Days)</h4>
+            <div class="prediction-list" id="predictionListMedium">
+              <!-- Rendered in JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- === TECHNICIANS === -->
+        <div id="page-technicians" class="page-section hidden">
+          <div class="page-header">
+            <h1 class="page-title">Technician Directory</h1>
+            <p class="page-subtitle">Manage your workforce, workload, and assignments.</p>
+          </div>
+          <div class="issues-grid" id="techGrid"></div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Assign Tech Modal -->
+  <div class="modal-overlay hidden" id="assignModal" onclick="closeModal(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Assign Technician</span>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div id="assignModalBody">
+        <div style="font-size:0.85rem;color:var(--clr-text-muted);margin-bottom:1.25rem;" id="assignIssueTitle"></div>
+        <p style="font-size:0.8rem;text-transform:uppercase;color:var(--clr-text-faint);font-weight:700;margin-bottom:0.75rem;">Recommended Technicians</p>
+        <div class="assign-form" id="techSelectionList"></div>
+        
+        <div style="display:flex;justify-content:flex-end;gap:1rem;margin-top:2rem;">
+          <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" id="confirmAssignBtn" onclick="confirmAssignment()" disabled>Confirm Assignment</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>
+
